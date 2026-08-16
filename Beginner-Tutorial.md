@@ -374,7 +374,7 @@ ACE_ENCODER_CALIBRATE START=1
 默认校准分 `3` 段。每段推动自己能够准确测量的长度即可，不要求精确 `150 mm`；`150 mm` 只是参考值。测量的是耗材实际通过编码轮的长度，不是管路入口处手推动的长度，然后提交该段实测值：
 
 ```gcode
-ACE_ENCODER_CALIBRATE LENGTH=150
+ACE_ENCODER_CALIBRATE LENGTH=<本段实际通过编码轮的毫米数>
 ```
 
 中途取消：
@@ -386,6 +386,22 @@ ACE_ENCODER_CALIBRATE CANCEL=1
 每段独立记录脉冲数和 `mm/脉冲`。三段最大偏差 `<=5%` 时通过，`>5%` 且 `<=10%` 时检查打滑和测量方法并明确确认后才保存，`>10%` 或任一段脉冲不足时拒绝保存。校准不会驱动 ACE 或挤出机，完成或取消后控制台会停止校准计数输出。校准段长只用于计算分辨率；运行时 `encoder_detection_length` 与 `encoder_print_detection_length` 继续使用短窗口。完成后先使用 `encoder_mode: monitor` 观察完整装卸；只有脉冲、误报、漏报和故障停止都通过本机验收后，才考虑 `protect`。打印监测同样应先用 `monitor`，最后才考虑 `pause`。
 
 编码器只能证明耗材是否移动，不能判断路径中是否有料，不能替代上方或五通传感器，也不会自动补偿打滑。`encoder_detection_length` 是检测窗口，不是到位距离。
+
+### 可选：校准编码器到上方传感器的距离
+
+三段分辨率校准成功后，可以继续测量共享编码器到上方传感器的实际路径。打印机保持待机，当前工具已卸载，路径为 `empty`，辅助送料关闭，并确认上方传感器当前无料：
+
+```gcode
+ACE_ENCODER_PATH_CALIBRATE START=1
+```
+
+用手推动耗材通过共享编码器，直到上方传感器稳定显示有料，再执行：
+
+```gcode
+ACE_ENCODER_PATH_CALIBRATE FINISH=1
+```
+
+中途退出使用 `ACE_ENCODER_PATH_CALIBRATE CANCEL=1`。Fluidd 完整页提供“开始路径校准”“传感器触发，保存距离”和“取消路径校准”三个对应按钮。成功结果保存在 V3 运行状态，不改写 `ace.cfg`；它只是编码器到上方传感器的实测参考，不等于第 10 节的上方传感器到喷嘴距离，也不会自动开启换料或改变送料动作。
 
 ## 12. 配置七个必用宏
 
@@ -473,6 +489,8 @@ ACE_RETRACT TOOL=T0 LENGTH=<本机短测试参考量> SPEED=<本机低测试速�
 ## 14. 可选：只使用辅助送料
 
 不准备自动换料时，可以一直保持 `toolchange_mode: manual`，仅使用 ACE 内置辅助送料。目标 ACE1 必须已完成路径验收并设置 `physical_actions_enabled: True`。
+
+辅助送料默认关闭，Klipper 或驱动重启后不会自动恢复上次槽位。它调用 ACE1 固件原生的 `start_feed_assist`/`stop_feed_assist`，由 ACE 内置缓冲和张力结构提供持续助推；驱动不按编码器计算精确送料距离，也不会因此执行装载、切刀或换色。
 
 待机时启用：
 

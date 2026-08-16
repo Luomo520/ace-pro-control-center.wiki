@@ -80,11 +80,21 @@ ACE_DISABLE_FEED_ASSIST
 
 ```gcode
 ACE_ENCODER_CALIBRATE START=1
-ACE_ENCODER_CALIBRATE LENGTH=150
+ACE_ENCODER_CALIBRATE LENGTH=<本段实际通过编码轮的毫米数>
 ACE_ENCODER_CALIBRATE CANCEL=1
 ```
 
 校准不会自动驱动 ACE 或挤出机。默认连续提交 `3` 段，每段填写实际通过编码轮的长度；`150 mm` 只是参考值，不要求精确达到或三段相同。每段独立记录脉冲和分辨率；最大段间偏差 `<=5%` 通过，`>5%` 且 `<=10%` 警告后允许保存，`>10%` 或任一段脉冲不足拒绝保存。开始和完成要求：打印机不在打印、没有已装载工具、共享路径状态为 `empty`、辅助送料已关闭。执行 `START=1` 后，控制台只在脉冲增加时同步输出本段新增、本段累计和硬件累计；每移动一段执行一次 `LENGTH=<实测长度>`，完成或取消后停止输出。取消只退出校准状态，不代表校准成功。
+
+`ACE_ENCODER_PATH_CALIBRATE` 用已校准的编码器测量共享编码器到上方传感器的距离，每次必须且只能提供一项：
+
+```gcode
+ACE_ENCODER_PATH_CALIBRATE START=1
+ACE_ENCODER_PATH_CALIBRATE FINISH=1
+ACE_ENCODER_PATH_CALIBRATE CANCEL=1
+```
+
+开始时要求打印机空闲、路径为 `empty`、没有当前工具、辅助送料关闭、编码器分辨率已校准且上方传感器未触发。开始后用手推动耗材通过编码器，直到上方传感器稳定触发，再执行 `FINISH=1`。驱动只计算本次新增脉冲，成功结果保存为 V3 持久状态 `encoder_path_distance`；它不会改写 `ace.cfg`，不会填写 `toolhead_sensor_bypass_load_length`，也不会自动驱动或补偿送料。取消不会覆盖上一次成功结果。
 
 ## Moonraker HTTP API
 
@@ -132,6 +142,9 @@ ACE_ENCODER_CALIBRATE CANCEL=1
 | `encoder_calibration_start` | 无 | 无 | 否 | 否 |
 | `encoder_calibration_finish` | `length` | 无 | 否 | 否 |
 | `encoder_calibration_cancel` | 无 | 无 | 否 | 否 |
+| `encoder_path_calibration_start` | 无 | 无 | 否 | 否 |
+| `encoder_path_calibration_finish` | 无 | 无 | 否 | 否 |
+| `encoder_path_calibration_cancel` | 无 | 无 | 否 | 否 |
 | `calibrate` | `device`、`mode` | `slot` | 是 | 否 |
 | `recover` | `device` | 无 | 是 | 否 |
 
@@ -167,7 +180,7 @@ API 的 `feed` 和 `retract` 始终要求 `device` 与 `length`。省略 `slot` 
 
 1. 需要确认的动作必须发送 `"confirm": true`。
 2. 只有 `idle`、`standby`、`complete`、`ready` 被视为空闲状态。表中标记“打印中允许”的动作不受此项限制；其他状态，包括 `printing`、`paused` 和 `unknown`，都会阻止非安全动作。
-3. 共享路径繁忙时，只允许 `refresh`、`diagnose`、`disable_feed_assist` 和 `encoder_calibration_cancel`。
+3. 共享路径繁忙时，只允许 `refresh`、`diagnose`、`disable_feed_assist`、`encoder_calibration_cancel` 和 `encoder_path_calibration_cancel`。
 4. `select_tool`、`unload` 和启用无限续料要求 `toolchange_mode: automatic` 且 `toolchange_ready: true`。
 5. 物理动作要求目标设备在线、启用 `physical_actions_enabled`、声明相应能力，并且必须是已验证的 ACE1。ACE2 物理动作始终拒绝。
 
