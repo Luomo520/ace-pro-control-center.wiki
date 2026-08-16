@@ -31,7 +31,7 @@ toolchange_mode: manual
 6. 单 ACE 或多 ACE 的五通传感器、盲回退距离及共享路径清空方案满足配置要求。
 7. 使用 `encoder_mode: protect` 时，共享编码器必须已配置、可用并完成校准。
 
-修改后重启 Klipper，再用 `ACE_GET_STATUS` 或 `GET /server/ace/capabilities` 检查 `toolchange_mode`、`toolchange_ready` 和 `toolchange_blocked_reason`。不要仅为了消除提示就直接开启自动模式。
+修改后重启 Klipper，再用 `ACE_GET_STATUS` 或 `GET /server/ace/capabilities` 检查 `toolchange_mode`、`toolchange_ready` 和 `toolchange_blocked_reason`。阻塞原因没有排除前，不要开启自动模式。
 
 ## 单 ACE 却显示了更多工具号
 
@@ -181,9 +181,9 @@ ACE_ENCODER_CALIBRATE LENGTH=<本段实际毫米数>
 
 在真实脉冲和检测距离完成验证前，保持 `encoder_mode: off` 或 `monitor`，并保持 `encoder_print_mode: off` 或 `monitor`。不要直接启用 `protect` 或 `pause`。
 
-选择 `protect` 后界面显示黄色“保护 · 未启用”，表示编码器尚未 armed，通常应检查 `available`、`calibrated` 和最近故障。短于 `encoder_detection_length` 的动作仍要求至少一个脉冲，达到该长度的动作至少要求两个有效脉冲；该参数不是送料到位距离。自动换料还要求挤出机接管段的保证运动距离不短于 `encoder_detection_length`，否则会在物理动作前拒绝，并返回普通 G-code 错误。
+选择 `protect` 后界面显示黄色“保护 · 未启用”，表示编码器尚未 armed。先检查 `available`、`calibrated` 和最近故障。短于 `encoder_detection_length` 的动作仍要求至少一个脉冲，达到该长度的动作至少要求两个有效脉冲；该参数不是送料到位距离。自动换料还要求挤出机接管段的保证运动距离不短于 `encoder_detection_length`，否则会在物理动作前拒绝，并返回普通 G-code 错误。
 
-三段校准最大偏差在 `5%` 到 `10%` 之间时先检查编码轮压紧、弹簧、耗材打滑、测量起止点和输入电平，再决定是否确认保存；超过 `10%` 不应通过。150 mm 只是推荐参考值，不要求三段相同；不要把任一校准段长写入运行时检测长度，运行时必须保留短窗口以尽早发现卡料或未咬料。
+三段校准最大偏差在 `5%` 到 `10%` 之间时，检查编码轮压紧、弹簧、耗材打滑、测量起止点和输入电平，确认测量有效后再保存。偏差超过 `10%` 时重新校准。`150 mm` 是可修改的起始值，三段不必相同。校准段长不能写入运行时检测长度，运行时必须保留短窗口，以便及时发现卡料或未咬料。
 
 ## Dashboard 卡片或 `#/acepro` 不可用
 
@@ -242,4 +242,4 @@ V3 安装器会拒绝活动命令冲突。旧 `ace_hardware.cfg` 只作为一次
 | `capability_unavailable` | 驱动或设备未声明该能力 | 读取 capabilities 中的 `reason` |
 | `invalid_device` / `invalid_tool` | 目标不存在或超出配置范围 | 使用实际设备和工具映射 |
 
-排障时优先保存 `request_id`、`error.code`、`details`、Klipper 日志和 Moonraker 日志。不要只截取界面上的最后一句提示。
+排障时记录 `request_id`、`error.code`、`details`、Klipper 日志和 Moonraker 日志；单独一张末行提示截图通常不足以定位问题。

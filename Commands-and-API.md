@@ -152,7 +152,7 @@ ACE_ENCODER_PATH_CALIBRATE CANCEL=1
 
 `set_endless_spool` 是全局设置。兼容字段 `device` 可以被请求校验接受，但不会把无限续料变成每设备独立设置。
 
-API 的 `feed` 和 `retract` 始终要求 `device` 与 `length`。省略 `slot` 时，当前已装载工具必须属于该设备，否则后端无法安全确定目标并拒绝请求；维护工具建议明确发送 `slot`。
+API 的 `feed` 和 `retract` 必须包含 `device` 与 `length`。省略 `slot` 时，当前已装载工具必须属于该设备，否则请求会被拒绝。维护脚本应明确发送 `slot`。
 
 ### 参数范围
 

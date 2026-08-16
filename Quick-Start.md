@@ -1,6 +1,6 @@
 # 快速开始
 
-本页用于第一次安装 Ace Pro Control Center 第三代驱动。目标是先完成兼容性检查、安装和只读状态确认，不执行送料、回抽、切刀、烘干或自动换料。
+这份流程只完成兼容性检查、安装和状态读取，不执行送料、回抽、切刀、烘干或自动换料。第一次安装先按本页确认驱动能正常启动，再配置机器动作。
 
 完整参数与升级方法见[安装与升级](Installation-and-Upgrade)。准备启用任何物理动作前，必须阅读[安全与限制](Safety-and-Limitations)。
 
@@ -134,4 +134,4 @@ physical_actions_enabled: False
 - 逐项完成机器动作后启用换料：[自动换料](Automatic-Toolchange)
 - 出现启动、连接或界面问题：[故障排查](Troubleshooting)
 
-不要直接把 `toolchange_mode` 改为 `automatic` 或把 `physical_actions_enabled` 改为 `True` 作为下一步。两者只是运行门禁，不会替代传感器、切刀、坐标和物理路径验收。
+下一步不要直接把 `toolchange_mode` 改为 `automatic`，也不要把 `physical_actions_enabled` 改为 `True`。这两个开关不能代替传感器、切刀、坐标和物理路径验收。
